@@ -26,7 +26,7 @@ export async function createCashFlowAction(input: {
   }
 
   try {
-    const created = db
+    const created = await db
       .insert(cashFlows)
       .values({
         type: parsed.data.type,
@@ -71,7 +71,7 @@ export async function updateCashFlowAction(
   }
 
   try {
-    const updated = db
+    const updated = await db
       .update(cashFlows)
       .set({
         type: parsed.data.type,
@@ -102,7 +102,7 @@ export async function deleteCashFlowAction(id: number) {
   if (!auth.ok) return auth;
 
   try {
-    db.delete(cashFlows).where(eq(cashFlows.id, id)).run();
+    await db.delete(cashFlows).where(eq(cashFlows.id, id)).run();
     revalidatePath("/finance");
     revalidatePath("/");
     return { ok: true as const };

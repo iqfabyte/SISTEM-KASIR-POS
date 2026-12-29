@@ -13,7 +13,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
-  const user = getSessionUserFromRequest(req);
+  const user = await getSessionUserFromRequest(req);
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -35,13 +35,13 @@ export async function GET(req: NextRequest) {
 
     const txRows =
       conditions.length > 0
-        ? db
+        ? await db
             .select()
             .from(transactions)
             .where(and(...conditions))
             .orderBy(desc(transactions.createdAt))
             .all()
-        : db
+        : await db
             .select()
             .from(transactions)
             .orderBy(desc(transactions.createdAt))
@@ -68,7 +68,7 @@ export async function GET(req: NextRequest) {
     const lines = [header.map(escapeCsvCell).join(",")];
 
     for (const tx of txRows) {
-      const items = db
+      const items = await db
         .select()
         .from(transactionItems)
         .where(eq(transactionItems.transactionId, tx.id))

@@ -15,7 +15,7 @@ import {
 } from "@/lib/format";
 
 export async function getStoreSettings() {
-  const row = db.select().from(settings).limit(1).get();
+  const row = await db.select().from(settings).limit(1).get();
   if (row) return row;
   return {
     id: 0,
@@ -28,11 +28,11 @@ export async function getStoreSettings() {
 }
 
 export async function getAllCategories() {
-  return db.select().from(categories).orderBy(asc(categories.name)).all();
+  return await db.select().from(categories).orderBy(asc(categories.name)).all();
 }
 
 export async function getAllProducts() {
-  const rows = db
+  const rows = await db
     .select({
       id: products.id,
       categoryId: products.categoryId,
@@ -61,7 +61,7 @@ export async function getDashboardData() {
   const endToday = getEndOfDay(now);
 
   // Transaksi hari ini yang completed
-  const todayTx = db
+  const todayTx = await db
     .select()
     .from(transactions)
     .where(
@@ -79,7 +79,7 @@ export async function getDashboardData() {
   const todayTxCount = todayTx.length;
 
   // Pengeluaran operasional hari ini
-  const todayOutflows = db
+  const todayOutflows = await db
     .select()
     .from(cashFlows)
     .where(and(eq(cashFlows.date, todayStr), eq(cashFlows.type, "out")))
@@ -87,7 +87,7 @@ export async function getDashboardData() {
   const todayExpense = todayOutflows.reduce((sum, cf) => sum + cf.amount, 0);
 
   // Produk stok menipis (<= 5)
-  const lowStockProducts = db
+  const lowStockProducts = await db
     .select({
       id: products.id,
       sku: products.sku,
@@ -107,7 +107,7 @@ export async function getDashboardData() {
   sevenDaysAgo.setDate(now.getDate() - 6);
   const start7Days = getStartOfDay(sevenDaysAgo);
 
-  const last7Tx = db
+  const last7Tx = await db
     .select()
     .from(transactions)
     .where(
@@ -154,7 +154,7 @@ export async function getDashboardData() {
   });
 
   // Transaksi terbaru (5)
-  const recentTransactions = db
+  const recentTransactions = await db
     .select()
     .from(transactions)
     .orderBy(desc(transactions.createdAt))
@@ -173,13 +173,13 @@ export async function getDashboardData() {
 }
 
 export async function getTransactionWithItems(id: number) {
-  const tx = db
+  const tx = await db
     .select()
     .from(transactions)
     .where(eq(transactions.id, id))
     .get();
   if (!tx) return null;
-  const items = db
+  const items = await db
     .select()
     .from(transactionItems)
     .where(eq(transactionItems.transactionId, id))

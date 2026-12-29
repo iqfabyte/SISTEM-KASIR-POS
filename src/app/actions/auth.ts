@@ -20,7 +20,7 @@ export async function loginAction(input: {
     };
   }
 
-  const user = db
+  const user = await db
     .select()
     .from(users)
     .where(eq(users.username, parsed.data.username))

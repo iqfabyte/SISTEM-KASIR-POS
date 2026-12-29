@@ -8,7 +8,7 @@ import { escapeCsvCell, formatLocalDateInput } from "@/lib/format";
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
-  const user = getSessionUserFromRequest(req);
+  const user = await getSessionUserFromRequest(req);
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -30,13 +30,13 @@ export async function GET(req: NextRequest) {
 
     const rows =
       conditions.length > 0
-        ? db
+        ? await db
             .select()
             .from(cashFlows)
             .where(and(...conditions))
             .orderBy(desc(cashFlows.date), desc(cashFlows.id))
             .all()
-        : db
+        : await db
             .select()
             .from(cashFlows)
             .orderBy(desc(cashFlows.date), desc(cashFlows.id))

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { db, sqlite } from "@/db";
+import { db } from "@/db";
 import { products, transactions, transactionItems } from "@/db/schema";
 import { eq, sql, like, desc } from "drizzle-orm";
 import { createTransactionSchema } from "@/lib/validation";
@@ -28,7 +28,7 @@ export async function createTransactionAction(input: {
   }
 
   try {
-    const result = sqlite.transaction(() => {
+    const result = await db.transaction(async (tx) => {
       const now = new Date();
       let subtotal = 0;
       let totalCost = 0;
@@ -52,7 +52,7 @@ export async function createTransactionAction(input: {
       }> = [];
 
       for (const [productId, quantity] of qtyMap.entries()) {
-        const prod = db
+        const prod = await tx
           .select()
           .from(products)
           .where(eq(products.id, productId))
@@ -106,7 +106,7 @@ export async function createTransactionAction(input: {
       const d = String(now.getDate()).padStart(2, "0");
       const prefix = `INV-${y}${m}${d}-`;
 
-      const lastToday = db
+      const lastToday = await tx
         .select({ invoiceNumber: transactions.invoiceNumber })
         .from(transactions)
         .where(like(transactions.invoiceNumber, `${prefix}%`))
@@ -125,7 +125,7 @@ export async function createTransactionAction(input: {
       const invoiceNumber = generateInvoiceNumber(now, nextSeq);
 
       // 1. Simpan header transaksi
-      const createdTx = db
+      const createdTx = await tx
         .insert(transactions)
         .values({
           invoiceNumber,
@@ -148,7 +148,7 @@ export async function createTransactionAction(input: {
       // 2. Simpan detail item & 3. Kurangi stok produk
       const createdItems = [];
       for (const item of resolvedItems) {
-        const insertedItem = db
+        const insertedItem = await tx
           .insert(transactionItems)
           .values({
             transactionId: createdTx.id,
@@ -158,7 +158,7 @@ export async function createTransactionAction(input: {
           .get();
         createdItems.push(insertedItem);
 
-        const updatedStock = db
+        const updatedStock = await tx
           .update(products)
           .set({
             stock: sql`${products.stock} - ${item.quantity}`,
@@ -174,7 +174,7 @@ export async function createTransactionAction(input: {
       }
 
       return { ...createdTx, items: createdItems };
-    })();
+    });
 
     revalidatePath("/pos");
     revalidatePath("/products");
@@ -196,8 +196,8 @@ export async function voidTransactionAction(transactionId: number) {
   if (!auth.ok) return auth;
 
   try {
-    const result = sqlite.transaction(() => {
-      const tx = db
+    const result = await db.transaction(async (txDb) => {
+      const tx = await txDb
         .select()
         .from(transactions)
         .where(eq(transactions.id, transactionId))
@@ -210,7 +210,7 @@ export async function voidTransactionAction(transactionId: number) {
         throw new Error("Transaksi ini sudah dibatalkan (void) sebelumnya.");
       }
 
-      const items = db
+      const items = await txDb
         .select()
         .from(transactionItems)
         .where(eq(transactionItems.transactionId, transactionId))
@@ -219,7 +219,7 @@ export async function voidTransactionAction(transactionId: number) {
       const now = new Date();
 
       // 1. Ubah status transaksi menjadi void
-      const updatedTx = db
+      const updatedTx = await txDb
         .update(transactions)
         .set({ status: "void" })
         .where(eq(transactions.id, transactionId))
@@ -229,7 +229,8 @@ export async function voidTransactionAction(transactionId: number) {
       // 2. Kembalikan stok produk yang masih ada di tabel products
       for (const item of items) {
         if (item.productId) {
-          db.update(products)
+          await txDb
+            .update(products)
             .set({
               stock: sql`${products.stock} + ${item.quantity}`,
               updatedAt: now,
@@ -240,7 +241,7 @@ export async function voidTransactionAction(transactionId: number) {
       }
 
       return { ...updatedTx, items };
-    })();
+    });
 
     revalidatePath("/transactions");
     revalidatePath("/products");
@@ -261,7 +262,7 @@ export async function getTransactionDetailAction(transactionId: number) {
   const auth = await requireAuthAction();
   if (!auth.ok) return auth;
 
-  const tx = db
+  const tx = await db
     .select()
     .from(transactions)
     .where(eq(transactions.id, transactionId))
@@ -272,7 +273,7 @@ export async function getTransactionDetailAction(transactionId: number) {
   if (auth.user.role !== "admin" && tx.userId !== auth.user.id) {
     return { ok: false as const, error: "Akses ditolak." };
   }
-  const items = db
+  const items = await db
     .select()
     .from(transactionItems)
     .where(eq(transactionItems.transactionId, transactionId))

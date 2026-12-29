@@ -21,11 +21,11 @@ export interface SessionUser {
   role: UserRole;
 }
 
-function lookupSessionByToken(token: string | undefined): SessionUser | null {
+async function lookupSessionByToken(token: string | undefined): Promise<SessionUser | null> {
   if (!token || token.length < 32) return null;
 
   const now = new Date();
-  const row = db
+  const row = await db
     .select({
       sessionId: sessions.id,
       expiresAt: sessions.expiresAt,
@@ -45,7 +45,7 @@ function lookupSessionByToken(token: string | undefined): SessionUser | null {
   }
 
   if (!row.isActive) {
-    db.delete(sessions).where(eq(sessions.id, row.sessionId)).run();
+    await db.delete(sessions).where(eq(sessions.id, row.sessionId)).run();
     return null;
   }
 
@@ -62,7 +62,8 @@ export async function createSession(userId: number): Promise<string> {
   const now = new Date();
   const expiresAt = new Date(now.getTime() + SESSION_DURATION_MS);
 
-  db.insert(sessions)
+  await db
+    .insert(sessions)
     .values({
       token,
       userId,
@@ -88,7 +89,7 @@ export async function deleteSession(): Promise<void> {
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
 
   if (token) {
-    db.delete(sessions).where(eq(sessions.token, token)).run();
+    await db.delete(sessions).where(eq(sessions.token, token)).run();
   }
 
   cookieStore.set(SESSION_COOKIE_NAME, "", {
@@ -100,8 +101,8 @@ export async function deleteSession(): Promise<void> {
   });
 }
 
-export function deleteAllUserSessions(userId: number): void {
-  db.delete(sessions).where(eq(sessions.userId, userId)).run();
+export async function deleteAllUserSessions(userId: number): Promise<void> {
+  await db.delete(sessions).where(eq(sessions.userId, userId)).run();
 }
 
 export async function deleteOtherUserSessions(userId: number): Promise<void> {
@@ -109,23 +110,26 @@ export async function deleteOtherUserSessions(userId: number): Promise<void> {
   const currentToken = cookieStore.get(SESSION_COOKIE_NAME)?.value;
 
   if (currentToken) {
-    db.delete(sessions)
+    await db
+      .delete(sessions)
       .where(and(eq(sessions.userId, userId), ne(sessions.token, currentToken)))
       .run();
   } else {
-    deleteAllUserSessions(userId);
+    await deleteAllUserSessions(userId);
   }
 }
 
 export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-  return lookupSessionByToken(token);
+  return await lookupSessionByToken(token);
 });
 
-export function getSessionUserFromRequest(req: NextRequest): SessionUser | null {
+export async function getSessionUserFromRequest(
+  req: NextRequest
+): Promise<SessionUser | null> {
   const token = req.cookies.get(SESSION_COOKIE_NAME)?.value;
-  return lookupSessionByToken(token);
+  return await lookupSessionByToken(token);
 }
 
 export async function requireAuth(): Promise<SessionUser> {

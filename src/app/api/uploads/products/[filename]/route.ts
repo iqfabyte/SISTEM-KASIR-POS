@@ -14,7 +14,7 @@ export async function GET(
   req: NextRequest,
   context: { params: Promise<{ filename: string }> }
 ) {
-  const user = getSessionUserFromRequest(req);
+  const user = await getSessionUserFromRequest(req);
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

@@ -1,6 +1,6 @@
 # Sistem Kasir (POS) & Manajemen Keuangan
 
-Aplikasi **Point of Sale (POS)** dan **Manajemen Keuangan Toko** berbasis web yang berjalan secara lokal menggunakan **Next.js (App Router)**, **SQLite (`better-sqlite3`)**, dan **Drizzle ORM**.
+Aplikasi **Point of Sale (POS)** dan **Manajemen Keuangan Toko** berbasis web yang berjalan secara lokal menggunakan **Next.js (App Router)**, **SQLite (`@libsql/client` / `file:pos.db`)**, dan **Drizzle ORM**.
 
 Cocok untuk toko ritel, warung, minimarket, atau UMKM yang membutuhkan sistem kasir cepat, pencatatan stok & HPP, arus kas operasional, cetak struk thermal, serta laporan keuangan — tanpa ketergantungan pada server database eksternal atau cloud.
 
@@ -44,7 +44,7 @@ Cocok untuk toko ritel, warung, minimarket, atau UMKM yang membutuhkan sistem ka
 - **Grafik:** [Recharts](https://recharts.org/)
 - **State Management:** [Zustand](https://zustand-demo.pmnd.rs/)
 - **Validasi:** [Zod](https://zod.dev/)
-- **Database:** [SQLite](https://www.sqlite.org/) via [`better-sqlite3`](https://github.com/WiseLibs/better-sqlite3)
+- **Database:** [SQLite](https://www.sqlite.org/) lokal (`file:pos.db`) via [`@libsql/client`](https://github.com/tursodatabase/libsql-client-ts) (tanpa perlu kompilasi C++ / `node-gyp`)
 - **ORM:** [Drizzle ORM](https://orm.drizzle.team/) & `drizzle-kit`
 - **Bahasa:** TypeScript
 
@@ -54,11 +54,11 @@ Cocok untuk toko ritel, warung, minimarket, atau UMKM yang membutuhkan sistem ka
 
 Pastikan perangkat Anda sudah terpasang:
 
-- **Node.js** versi **22 LTS** atau lebih baru (mendukung Node 22 & Node 24 — sesuai syarat `better-sqlite3@13.2.0`: `>=22`)
+- **Node.js** versi **20 LTS** atau lebih baru (mendukung Node 20, 22, dan 24)
 - **npm** (biasanya sudah ikut terpasang bersama Node.js)
 - **Git**
 
-> **Catatan Windows:** Proyek ini sudah menggunakan `better-sqlite3@^13.2.0` yang menyertakan *prebuilt binary* bawaan (`win32-x64.node` dan `win32-arm64.node`) serta tidak memiliki skrip `node-gyp` otomatis, sehingga Anda **tidak perlu** menginstal Visual Studio Build Tools. Gunakan `npm ci` saat instalasi agar versi dependensi sesuai dengan `package-lock.json`.
+> **Catatan Windows:** Proyek ini menggunakan **`@libsql/client`** dengan file database lokal (`file:pos.db`), sehingga **tidak memerlukan** Visual Studio Build Tools, Python, maupun kompilasi `node-gyp`. Gunakan `npm ci` saat instalasi agar versi dependensi sesuai dengan `package-lock.json`.
 
 ---
 
@@ -166,42 +166,13 @@ Aplikasi akan berjalan di **http://localhost:3000** (atau port sesuai konfiguras
 │   ├── store/             # Zustand store untuk keranjang POS
 │   └── proxy.ts           # Proxy pengecekan cookie sesi login
 ├── uploads/products/      # Penyimpanan lokal gambar produk (termasuk aset contoh seed)
-├── drizzle.config.ts      # Konfigurasi Drizzle Kit (SQLite ./pos.db)
+├── drizzle.config.ts      # Konfigurasi Drizzle Kit (SQLite file:pos.db)
 └── next.config.ts         # Konfigurasi Next.js
 ```
 
 ---
 
 ## Troubleshooting (Windows)
-
-### Error `better-sqlite3` / `node-gyp` meminta Visual Studio Build Tools
-
-Error ini terjadi bila yang terpasang adalah `better-sqlite3` versi **12.x atau lebih lama**, karena versi lama masih menjalankan `prebuild-install || node-gyp rebuild --release`.
-
-Pada repository ini, `package.json` sudah memakai **`better-sqlite3@^13.2.0`** (`gypfile: false`, tanpa skrip `install`, dan sudah menyertakan prebuild `win32-x64.node` / `win32-arm64.node`).
-
-Langkah perbaikan:
-
-1. Pastikan menggunakan Node.js **22+** (64-bit `x64` atau `arm64`):
-   ```bash
-   node -v
-   node -p "process.arch"
-   ```
-2. Pastikan repo sudah terbaru, lalu bersihkan instalasi lama dan install ulang sesuai `package-lock.json`:
-   ```powershell
-   git pull origin main
-   Remove-Item -Recurse -Force node_modules
-   npm ci
-   ```
-3. Pastikan versi `better-sqlite3` yang terpasang adalah `13.2.0` (atau `>=13`):
-   ```bash
-   npm ls better-sqlite3
-   ```
-   Jika muncul versi `12.x` atau lebih lama, perbarui dengan:
-   ```bash
-   npm install better-sqlite3@^13.2.0
-   ```
-4. *(Alternatif jika tetap ingin compile dari source, misalnya di arsitektur non-`x64`/`arm64`)*: install **Visual Studio Build Tools** dengan workload **Desktop development with C++**, atau gunakan **Node.js 22 LTS**.
 
 ### Error `npm.ps1 cannot be loaded` di PowerShell
 
@@ -213,4 +184,4 @@ Jika PowerShell memblokir `npm`, gunakan `npm.cmd` (misalnya `npm.cmd ci`, `npm.
 
 - File database lokal (`pos.db`, `pos.db-wal`, `pos.db-shm`) sudah dimasukkan ke `.gitignore` agar data transaksi lokal Anda tidak ikut ter-push ke GitHub.
 - Gambar produk yang diunggah disimpan di folder lokal `uploads/products/`. Lakukan backup folder `uploads/products/` secara berkala bersamaan dengan backup `pos.db`.
-- Karena aplikasi ini menggunakan SQLite lokal (`better-sqlite3`) dan penyimpanan file lokal (`uploads/products/`), deployment disarankan pada **komputer lokal / mini PC toko / VPS** dengan persistent disk (bukan platform serverless stateless).
+- Karena aplikasi ini menggunakan SQLite lokal (`@libsql/client` dengan `file:pos.db`) dan penyimpanan file lokal (`uploads/products/`), deployment disarankan pada **komputer lokal / mini PC toko / VPS** dengan persistent disk (bukan platform serverless stateless).

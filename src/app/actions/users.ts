@@ -17,9 +17,14 @@ import {
 } from "@/lib/validation";
 
 function getErrorMessage(err: unknown): string {
-  if (err && typeof err === "object" && "code" in err) {
-    const code = String((err as { code: unknown }).code);
-    if (code === "SQLITE_CONSTRAINT_UNIQUE") {
+  if (err && typeof err === "object") {
+    const code = "code" in err ? String((err as { code: unknown }).code) : "";
+    const msg = err instanceof Error ? err.message : "";
+    if (
+      code === "SQLITE_CONSTRAINT_UNIQUE" ||
+      code === "SQLITE_CONSTRAINT" ||
+      msg.includes("UNIQUE constraint failed")
+    ) {
       return "Username sudah digunakan. Silakan pilih username lain.";
     }
   }
@@ -27,8 +32,8 @@ function getErrorMessage(err: unknown): string {
   return "Terjadi kesalahan pada server.";
 }
 
-function countOtherActiveAdmins(excludeUserId: number): number {
-  const row = db
+async function countOtherActiveAdmins(excludeUserId: number): Promise<number> {
+  const row = await db
     .select({ value: count() })
     .from(users)
     .where(
@@ -61,7 +66,7 @@ export async function createUserAction(input: {
   }
 
   try {
-    const existing = db
+    const existing = await db
       .select({ id: users.id })
       .from(users)
       .where(eq(users.username, parsed.data.username))
@@ -74,7 +79,7 @@ export async function createUserAction(input: {
     }
 
     const now = new Date();
-    const created = db
+    const created = await db
       .insert(users)
       .values({
         name: parsed.data.name,
@@ -123,7 +128,7 @@ export async function updateUserAction(
     };
   }
 
-  const target = db.select().from(users).where(eq(users.id, id)).get();
+  const target = await db.select().from(users).where(eq(users.id, id)).get();
   if (!target) {
     return { ok: false as const, error: "Akun tidak ditemukan." };
   }
@@ -148,7 +153,7 @@ export async function updateUserAction(
     target.role === "admin" &&
     target.isActive &&
     (parsed.data.role !== "admin" || !parsed.data.isActive) &&
-    countOtherActiveAdmins(target.id) === 0
+    (await countOtherActiveAdmins(target.id)) === 0
   ) {
     return {
       ok: false as const,
@@ -157,7 +162,7 @@ export async function updateUserAction(
   }
 
   try {
-    const duplicate = db
+    const duplicate = await db
       .select({ id: users.id })
       .from(users)
       .where(and(eq(users.username, parsed.data.username), ne(users.id, id)))
@@ -169,7 +174,7 @@ export async function updateUserAction(
       };
     }
 
-    const updated = db
+    const updated = await db
       .update(users)
       .set({
         name: parsed.data.name,
@@ -191,7 +196,7 @@ export async function updateUserAction(
       .get();
 
     if (!parsed.data.isActive) {
-      deleteAllUserSessions(id);
+      await deleteAllUserSessions(id);
     }
 
     revalidatePath("/users");
@@ -217,13 +222,14 @@ export async function resetUserPasswordAction(
     };
   }
 
-  const target = db.select().from(users).where(eq(users.id, id)).get();
+  const target = await db.select().from(users).where(eq(users.id, id)).get();
   if (!target) {
     return { ok: false as const, error: "Akun tidak ditemukan." };
   }
 
   try {
-    db.update(users)
+    await db
+      .update(users)
       .set({
         passwordHash: hashPassword(parsed.data.password),
         updatedAt: new Date(),
@@ -234,7 +240,7 @@ export async function resetUserPasswordAction(
     if (id === auth.user.id) {
       await deleteOtherUserSessions(id);
     } else {
-      deleteAllUserSessions(id);
+      await deleteAllUserSessions(id);
     }
 
     revalidatePath("/users");
@@ -248,7 +254,7 @@ export async function toggleUserActiveAction(id: number, nextActive: boolean) {
   const auth = await requireAdminAction();
   if (!auth.ok) return auth;
 
-  const target = db.select().from(users).where(eq(users.id, id)).get();
+  const target = await db.select().from(users).where(eq(users.id, id)).get();
   if (!target) {
     return { ok: false as const, error: "Akun tidak ditemukan." };
   }
@@ -264,7 +270,7 @@ export async function toggleUserActiveAction(id: number, nextActive: boolean) {
     target.role === "admin" &&
     target.isActive &&
     !nextActive &&
-    countOtherActiveAdmins(target.id) === 0
+    (await countOtherActiveAdmins(target.id)) === 0
   ) {
     return {
       ok: false as const,
@@ -273,7 +279,8 @@ export async function toggleUserActiveAction(id: number, nextActive: boolean) {
   }
 
   try {
-    db.update(users)
+    await db
+      .update(users)
       .set({
         isActive: nextActive,
         updatedAt: new Date(),
@@ -282,7 +289,7 @@ export async function toggleUserActiveAction(id: number, nextActive: boolean) {
       .run();
 
     if (!nextActive) {
-      deleteAllUserSessions(id);
+      await deleteAllUserSessions(id);
     }
 
     revalidatePath("/users");
@@ -296,7 +303,7 @@ export async function deleteUserAction(id: number) {
   const auth = await requireAdminAction();
   if (!auth.ok) return auth;
 
-  const target = db.select().from(users).where(eq(users.id, id)).get();
+  const target = await db.select().from(users).where(eq(users.id, id)).get();
   if (!target) {
     return { ok: false as const, error: "Akun tidak ditemukan." };
   }
@@ -311,7 +318,7 @@ export async function deleteUserAction(id: number) {
   if (
     target.role === "admin" &&
     target.isActive &&
-    countOtherActiveAdmins(target.id) === 0
+    (await countOtherActiveAdmins(target.id)) === 0
   ) {
     return {
       ok: false as const,
@@ -320,7 +327,7 @@ export async function deleteUserAction(id: number) {
   }
 
   try {
-    db.delete(users).where(eq(users.id, id)).run();
+    await db.delete(users).where(eq(users.id, id)).run();
     revalidatePath("/users");
     return { ok: true as const };
   } catch (err) {

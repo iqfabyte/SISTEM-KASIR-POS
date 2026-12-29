@@ -14,7 +14,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export async function POST(req: NextRequest) {
-  const user = getSessionUserFromRequest(req);
+  const user = await getSessionUserFromRequest(req);
   if (!user) {
     return NextResponse.json(
       { ok: false, error: "Sesi login telah berakhir." },

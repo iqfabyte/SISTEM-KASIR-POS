@@ -1,4 +1,4 @@
-import { db, sqlite } from "./index";
+import { client, db, ensurePragmas } from "./index";
 import {
   settings,
   categories,
@@ -25,13 +25,18 @@ function makeInvoice(date: Date, seq: number): string {
   return `INV-${y}${m}${d}-${String(seq).padStart(4, "0")}`;
 }
 
-function seed() {
+async function seed() {
+  await ensurePragmas();
   console.log("Menjalankan seeding database...");
 
   // 1. Settings default
-  const existingSettings = db.select({ value: count() }).from(settings).get();
+  const existingSettings = await db
+    .select({ value: count() })
+    .from(settings)
+    .get();
   if (!existingSettings || existingSettings.value === 0) {
-    db.insert(settings)
+    await db
+      .insert(settings)
       .values({
         storeName: "Toko Berkah Mandiri",
         address: "Jl. Merdeka No. 45, Jakarta Pusat",
@@ -70,7 +75,7 @@ function seed() {
     },
   ];
 
-  const existingAdmin = db
+  const existingAdmin = await db
     .select({ value: count() })
     .from(users)
     .where(eq(users.role, "admin"))
@@ -82,14 +87,15 @@ function seed() {
     if (u.role === "admin" && existingAdmin && existingAdmin.value > 0) {
       continue;
     }
-    const existing = db
+    const existing = await db
       .select({ id: users.id })
       .from(users)
       .where(eq(users.username, u.username))
       .get();
     if (!existing) {
       const now = new Date();
-      db.insert(users)
+      await db
+        .insert(users)
         .values({
           name: u.name,
           username: u.username,
@@ -119,8 +125,8 @@ function seed() {
   const categoryMap = new Map<string, number>();
 
   for (const name of categoryNames) {
-    db.insert(categories).values({ name }).onConflictDoNothing().run();
-    const row = db
+    await db.insert(categories).values({ name }).onConflictDoNothing().run();
+    const row = await db
       .select()
       .from(categories)
       .where(eq(categories.name, name))
@@ -227,7 +233,8 @@ function seed() {
       "8994004002": ".jpg",
     };
     const imgFile = `${p.sku}${extBySku[p.sku] ?? ".jpg"}`;
-    db.insert(products)
+    await db
+      .insert(products)
       .values({
         sku: p.sku,
         name: p.name,
@@ -243,9 +250,12 @@ function seed() {
   console.log("- 10 produk contoh siap.");
 
   // 4. Transaksi contoh 7 hari terakhir (hanya jika belum ada transaksi)
-  const existingTx = db.select({ value: count() }).from(transactions).get();
+  const existingTx = await db
+    .select({ value: count() })
+    .from(transactions)
+    .get();
   if (!existingTx || existingTx.value === 0) {
-    const allProducts = db.select().from(products).all();
+    const allProducts = await db.select().from(products).all();
     const bySku = new Map(allProducts.map((p) => [p.sku, p]));
 
     const now = new Date();
@@ -388,7 +398,7 @@ function seed() {
         plan.method === "Tunai" ? Math.ceil(total / 50000) * 50000 : total;
       const changeAmount = paidAmount - total;
 
-      const inserted = db
+      const inserted = await db
         .insert(transactions)
         .values({
           invoiceNumber: makeInvoice(txDate, nextSeq),
@@ -407,7 +417,8 @@ function seed() {
         .get();
 
       for (const item of itemsToInsert) {
-        db.insert(transactionItems)
+        await db
+          .insert(transactionItems)
           .values({
             transactionId: inserted.id,
             ...item,
@@ -419,14 +430,18 @@ function seed() {
   }
 
   // 5. Arus kas contoh
-  const existingCf = db.select({ value: count() }).from(cashFlows).get();
+  const existingCf = await db
+    .select({ value: count() })
+    .from(cashFlows)
+    .get();
   if (!existingCf || existingCf.value === 0) {
     const today = formatLocalDate(new Date());
     const threeDaysAgo = new Date();
     threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
     const d3 = formatLocalDate(threeDaysAgo);
 
-    db.insert(cashFlows)
+    await db
+      .insert(cashFlows)
       .values([
         {
           type: "out",
@@ -457,5 +472,11 @@ function seed() {
   console.log("Seeding selesai!");
 }
 
-seed();
-sqlite.close();
+seed()
+  .catch((err) => {
+    console.error("Gagal menjalankan seed:", err);
+    process.exitCode = 1;
+  })
+  .finally(() => {
+    client.close();
+  });

@@ -25,12 +25,12 @@ export async function updateSettingsAction(input: {
   }
 
   try {
-    const existing = db.select().from(settings).limit(1).get();
+    const existing = await db.select().from(settings).limit(1).get();
     const now = new Date();
 
     let saved;
     if (existing) {
-      saved = db
+      saved = await db
         .update(settings)
         .set({
           storeName: parsed.data.storeName,
@@ -43,7 +43,7 @@ export async function updateSettingsAction(input: {
         .returning()
         .get();
     } else {
-      saved = db
+      saved = await db
         .insert(settings)
         .values({
           storeName: parsed.data.storeName,

@@ -2,14 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import fs from "fs";
 import os from "os";
 import path from "path";
-import { sqlite } from "@/db";
+import { client, ensurePragmas } from "@/db";
 import { getSessionUserFromRequest } from "@/lib/auth";
 import { formatLocalDateInput } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
-  const user = getSessionUserFromRequest(req);
+  const user = await getSessionUserFromRequest(req);
   if (!user) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -23,7 +23,9 @@ export async function GET(req: NextRequest) {
   );
 
   try {
-    await sqlite.backup(tempFile);
+    await ensurePragmas();
+    const escapedPath = tempFile.replace(/\\/g, "/").replace(/'/g, "''");
+    await client.execute(`VACUUM INTO '${escapedPath}'`);
     const buffer = fs.readFileSync(tempFile);
     const dateStamp = formatLocalDateInput(new Date());
 

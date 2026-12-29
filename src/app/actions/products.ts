@@ -9,9 +9,14 @@ import { requireAdminAction } from "@/lib/auth";
 import { deleteProductImageFile } from "@/lib/uploads";
 
 function getErrorMessage(err: unknown): string {
-  if (err && typeof err === "object" && "code" in err) {
-    const code = String((err as { code: unknown }).code);
-    if (code === "SQLITE_CONSTRAINT_UNIQUE") {
+  if (err && typeof err === "object") {
+    const code = "code" in err ? String((err as { code: unknown }).code) : "";
+    const msg = err instanceof Error ? err.message : "";
+    if (
+      code === "SQLITE_CONSTRAINT_UNIQUE" ||
+      code === "SQLITE_CONSTRAINT" ||
+      msg.includes("UNIQUE constraint failed")
+    ) {
       return "Data duplikat sudah ada (nama kategori atau SKU/Barcode harus unik).";
     }
   }
@@ -29,7 +34,7 @@ export async function createCategoryAction(input: { name: string }) {
   }
 
   try {
-    const created = db
+    const created = await db
       .insert(categories)
       .values({ name: parsed.data.name })
       .returning()
@@ -52,7 +57,7 @@ export async function updateCategoryAction(id: number, input: { name: string }) 
   }
 
   try {
-    const updated = db
+    const updated = await db
       .update(categories)
       .set({ name: parsed.data.name })
       .where(eq(categories.id, id))
@@ -74,7 +79,7 @@ export async function deleteCategoryAction(id: number) {
   if (!auth.ok) return auth;
 
   try {
-    db.delete(categories).where(eq(categories.id, id)).run();
+    await db.delete(categories).where(eq(categories.id, id)).run();
     revalidatePath("/products");
     revalidatePath("/pos");
     return { ok: true as const };
@@ -102,7 +107,7 @@ export async function createProductAction(input: {
 
   try {
     const now = new Date();
-    const created = db
+    const created = await db
       .insert(products)
       .values({
         name: parsed.data.name,
@@ -147,7 +152,7 @@ export async function updateProductAction(
   }
 
   try {
-    const existing = db
+    const existing = await db
       .select({ imageUrl: products.imageUrl })
       .from(products)
       .where(eq(products.id, id))
@@ -158,7 +163,7 @@ export async function updateProductAction(
     }
 
     const nextImageUrl = parsed.data.imageUrl ?? "";
-    const updated = db
+    const updated = await db
       .update(products)
       .set({
         name: parsed.data.name,
@@ -192,13 +197,13 @@ export async function deleteProductAction(id: number) {
   if (!auth.ok) return auth;
 
   try {
-    const existing = db
+    const existing = await db
       .select({ imageUrl: products.imageUrl })
       .from(products)
       .where(eq(products.id, id))
       .get();
 
-    db.delete(products).where(eq(products.id, id)).run();
+    await db.delete(products).where(eq(products.id, id)).run();
     if (existing?.imageUrl) {
       deleteProductImageFile(existing.imageUrl);
     }
