@@ -54,11 +54,11 @@ Cocok untuk toko ritel, warung, minimarket, atau UMKM yang membutuhkan sistem ka
 
 Pastikan perangkat Anda sudah terpasang:
 
-- **Node.js** versi **20 LTS** atau lebih baru (disarankan)
+- **Node.js** versi **22 LTS** atau lebih baru (mendukung Node 22 & Node 24 — sesuai syarat `better-sqlite3@13.2.0`: `>=22`)
 - **npm** (biasanya sudah ikut terpasang bersama Node.js)
 - **Git**
 
-> **Catatan Windows:** `better-sqlite3` adalah native module. Jika instalasi membutuhkan proses build native dari source, pastikan build tools untuk Node.js tersedia atau gunakan Node.js LTS yang memiliki prebuilt binary.
+> **Catatan Windows:** Proyek ini sudah menggunakan `better-sqlite3@^13.2.0` yang menyertakan *prebuilt binary* bawaan (`win32-x64.node` dan `win32-arm64.node`) serta tidak memiliki skrip `node-gyp` otomatis, sehingga Anda **tidak perlu** menginstal Visual Studio Build Tools. Gunakan `npm ci` saat instalasi agar versi dependensi sesuai dengan `package-lock.json`.
 
 ---
 
@@ -74,8 +74,10 @@ cd SISTEM-KASIR-POS
 ### 2. Install Dependensi
 
 ```bash
-npm install
+npm ci
 ```
+
+*(Anda juga bisa memakai `npm install`, namun `npm ci` lebih disarankan agar tepat mengikuti versi di `package-lock.json`.)*
 
 ### 3. Inisialisasi Database SQLite
 
@@ -167,6 +169,43 @@ Aplikasi akan berjalan di **http://localhost:3000** (atau port sesuai konfiguras
 ├── drizzle.config.ts      # Konfigurasi Drizzle Kit (SQLite ./pos.db)
 └── next.config.ts         # Konfigurasi Next.js
 ```
+
+---
+
+## Troubleshooting (Windows)
+
+### Error `better-sqlite3` / `node-gyp` meminta Visual Studio Build Tools
+
+Error ini terjadi bila yang terpasang adalah `better-sqlite3` versi **12.x atau lebih lama**, karena versi lama masih menjalankan `prebuild-install || node-gyp rebuild --release`.
+
+Pada repository ini, `package.json` sudah memakai **`better-sqlite3@^13.2.0`** (`gypfile: false`, tanpa skrip `install`, dan sudah menyertakan prebuild `win32-x64.node` / `win32-arm64.node`).
+
+Langkah perbaikan:
+
+1. Pastikan menggunakan Node.js **22+** (64-bit `x64` atau `arm64`):
+   ```bash
+   node -v
+   node -p "process.arch"
+   ```
+2. Pastikan repo sudah terbaru, lalu bersihkan instalasi lama dan install ulang sesuai `package-lock.json`:
+   ```powershell
+   git pull origin main
+   Remove-Item -Recurse -Force node_modules
+   npm ci
+   ```
+3. Pastikan versi `better-sqlite3` yang terpasang adalah `13.2.0` (atau `>=13`):
+   ```bash
+   npm ls better-sqlite3
+   ```
+   Jika muncul versi `12.x` atau lebih lama, perbarui dengan:
+   ```bash
+   npm install better-sqlite3@^13.2.0
+   ```
+4. *(Alternatif jika tetap ingin compile dari source, misalnya di arsitektur non-`x64`/`arm64`)*: install **Visual Studio Build Tools** dengan workload **Desktop development with C++**, atau gunakan **Node.js 22 LTS**.
+
+### Error `npm.ps1 cannot be loaded` di PowerShell
+
+Jika PowerShell memblokir `npm`, gunakan `npm.cmd` (misalnya `npm.cmd ci`, `npm.cmd run dev`) atau jalankan perintah lewat **Command Prompt (cmd)**.
 
 ---
 
