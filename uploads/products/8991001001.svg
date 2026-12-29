@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="70%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </radialGradient>
+    <linearGradient id="water" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#dbeafe" stop-opacity="0.92"/>
+      <stop offset="30%" stop-color="#f0f9ff" stop-opacity="0.96"/>
+      <stop offset="68%" stop-color="#bfdbfe" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#93c5fd" stop-opacity="0.92"/>
+    </linearGradient>
+    <linearGradient id="label" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="50%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1e40af"/>
+    </linearGradient>
+    <linearGradient id="cap" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="45%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <ellipse cx="256" cy="438" rx="92" ry="16" fill="#0f172a" opacity="0.14" filter="url(#shadow)"/>
+  <!-- Bottle body -->
+  <path d="M224 114 L288 114 L296 142 Q328 164 328 206 L328 398 Q328 426 296 428 L216 428 Q184 426 184 398 L184 206 Q184 164 216 142 Z" fill="url(#water)" stroke="#93c5fd" stroke-width="2.5"/>
+  <!-- Water surface -->
+  <ellipse cx="256" cy="182" rx="64" ry="8" fill="#bae6fd" opacity="0.7"/>
+  <!-- Bottle ridges -->
+  <path d="M188 232 Q256 242 324 232" stroke="#93c5fd" stroke-width="2" fill="none" opacity="0.65"/>
+  <path d="M188 352 Q256 362 324 352" stroke="#93c5fd" stroke-width="2" fill="none" opacity="0.65"/>
+  <path d="M188 380 Q256 390 324 380" stroke="#93c5fd" stroke-width="2" fill="none" opacity="0.65"/>
+  <!-- Label -->
+  <rect x="184" y="250" width="144" height="86" rx="4" fill="url(#label)"/>
+  <path d="M184 294 Q220 278 256 296 T328 292 L328 336 L184 336 Z" fill="#38bdf8" opacity="0.45"/>
+  <path d="M184 308 Q226 296 260 310 T328 304 L328 336 L184 336 Z" fill="#e0f2fe" opacity="0.55"/>
+  <circle cx="256" cy="283" r="14" fill="#ffffff" opacity="0.9"/>
+  <path d="M256 274 Q264 285 256 292 Q248 285 256 274 Z" fill="#0284c7"/>
+  <!-- Specular highlights -->
+  <rect x="202" y="178" width="16" height="232" rx="8" fill="#ffffff" opacity="0.45"/>
+  <rect x="304" y="190" width="8" height="210" rx="4" fill="#ffffff" opacity="0.28"/>
+  <!-- Neck & cap -->
+  <rect x="228" y="96" width="56" height="20" rx="4" fill="#e0f2fe" stroke="#93c5fd" stroke-width="1.5"/>
+  <rect x="222" y="64" width="68" height="36" rx="8" fill="url(#cap)"/>
+  <line x1="234" y1="68" x2="234" y2="96" stroke="#e0f2fe" stroke-width="2" opacity="0.5"/>
+  <line x1="246" y1="68" x2="246" y2="96" stroke="#e0f2fe" stroke-width="2" opacity="0.5"/>
+  <line x1="258" y1="68" x2="258" y2="96" stroke="#e0f2fe" stroke-width="2" opacity="0.5"/>
+  <line x1="270" y1="68" x2="270" y2="96" stroke="#e0f2fe" stroke-width="2" opacity="0.5"/>
+  <line x1="280" y1="68" x2="280" y2="96" stroke="#e0f2fe" stroke-width="2" opacity="0.5"/>
+</svg>

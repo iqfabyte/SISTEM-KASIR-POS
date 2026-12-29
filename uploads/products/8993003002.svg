@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="70%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </radialGradient>
+    <linearGradient id="pouch" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#eab308"/>
+      <stop offset="48%" stop-color="#fde047"/>
+      <stop offset="100%" stop-color="#ca8a04"/>
+    </linearGradient>
+    <linearGradient id="oil" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#fef08a"/>
+      <stop offset="45%" stop-color="#f59e0b"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <ellipse cx="256" cy="436" rx="126" ry="18" fill="#0f172a" opacity="0.14" filter="url(#shadow)"/>
+  <!-- Standing refill pouch -->
+  <path d="M168 88 L344 88 L358 140 Q374 282 368 394 Q366 424 334 426 L178 426 Q146 424 144 394 Q138 282 154 140 Z" fill="url(#pouch)"/>
+  <!-- Top sealed strip & tear notch -->
+  <path d="M164 88 L348 88 L352 114 L160 114 Z" fill="#a16207" opacity="0.35"/>
+  <!-- Red corner spout accent -->
+  <path d="M168 88 L220 88 L156 144 Z" fill="#dc2626"/>
+  <!-- Golden translucent oil window -->
+  <path d="M174 252 Q256 230 338 252 L344 388 Q256 410 168 388 Z" fill="url(#oil)" stroke="#ffffff" stroke-width="4" opacity="0.95"/>
+  <!-- Leaf / droplet icon -->
+  <circle cx="256" cy="186" r="34" fill="#ffffff" opacity="0.92"/>
+  <path d="M256 164 Q274 186 256 206 Q238 186 256 164 Z" fill="#f59e0b"/>
+  <!-- Gloss highlight -->
+  <path d="M176 130 L198 130 L186 392 L166 392 Z" fill="#ffffff" opacity="0.26"/>
+  <path d="M312 268 Q324 274 328 362" stroke="#fef9c3" stroke-width="6" stroke-linecap="round" fill="none" opacity="0.55"/>
+</svg>

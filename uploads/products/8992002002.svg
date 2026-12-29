@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="40%" r="70%">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="100%" stop-color="#e2e8f0"/>
+    </radialGradient>
+    <linearGradient id="pack" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1d4ed8"/>
+      <stop offset="45%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1e3a8a"/>
+    </linearGradient>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="10"/>
+    </filter>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <ellipse cx="256" cy="396" rx="168" ry="18" fill="#0f172a" opacity="0.14" filter="url(#shadow)"/>
+  <!-- Horizontal blue cookie roll pack -->
+  <path d="M90 198 L368 198 L384 186 L392 316 L372 306 L90 306 L74 316 L74 186 Z" fill="url(#pack)"/>
+  <!-- Sealed edges -->
+  <rect x="68" y="184" width="16" height="136" rx="4" fill="#1e3a8a"/>
+  <rect x="378" y="184" width="16" height="136" rx="4" fill="#1e3a8a"/>
+  <!-- Highlight -->
+  <rect x="96" y="208" width="268" height="22" rx="11" fill="#60a5fa" opacity="0.38"/>
+  <!-- Cookie emblem on pack -->
+  <circle cx="222" cy="252" r="38" fill="#1e293b"/>
+  <circle cx="222" cy="252" r="31" fill="none" stroke="#475569" stroke-width="3" stroke-dasharray="5 5"/>
+  <circle cx="222" cy="252" r="16" fill="none" stroke="#64748b" stroke-width="2"/>
+  <!-- Cream splash -->
+  <ellipse cx="256" cy="284" rx="28" ry="12" fill="#ffffff" opacity="0.92"/>
+  <!-- Stacked chocolate sandwich cookies in front right -->
+  <g transform="translate(340 318)">
+    <!-- Bottom cookie -->
+    <ellipse cx="0" cy="48" rx="48" ry="16" fill="#0f172a"/>
+    <ellipse cx="0" cy="40" rx="48" ry="16" fill="#f8fafc"/>
+    <ellipse cx="0" cy="32" rx="48" ry="16" fill="#1e293b"/>
+    <ellipse cx="0" cy="32" rx="38" ry="11" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 5"/>
+    <!-- Middle cookie -->
+    <ellipse cx="8" cy="22" rx="48" ry="16" fill="#0f172a"/>
+    <ellipse cx="8" cy="14" rx="48" ry="16" fill="#f8fafc"/>
+    <ellipse cx="8" cy="6" rx="48" ry="16" fill="#1e293b"/>
+    <ellipse cx="8" cy="6" rx="38" ry="11" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="5 5"/>
+    <!-- Tilted leaning cookie -->
+    <g transform="translate(56 26) rotate(-58)">
+      <ellipse cx="0" cy="10" rx="42" ry="14" fill="#0f172a"/>
+      <ellipse cx="0" cy="3" rx="42" ry="14" fill="#f8fafc"/>
+      <ellipse cx="0" cy="-4" rx="42" ry="14" fill="#1e293b"/>
+      <ellipse cx="0" cy="-4" rx="32" ry="9" fill="none" stroke="#475569" stroke-width="2" stroke-dasharray="4 4"/>
+    </g>
+  </g>
+</svg>
